@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Review & Rating Platform</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      position: relative;
+      color: #fff;
+      background-size: cover;
+      background-position: center;
+      transition: background 1s ease-in-out;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(40,0,70,0.6), rgba(0,60,100,0.6));
+      z-index: 0;
+    }
+
+    h2 {
+      text-align: center;
+      margin: 30px 0 10px 0;
+      color: #ffcc00;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+      position: relative;
+      z-index: 1;
+    }
+
+    .review-form {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      max-width: 500px;
+      width: 90%;
+      margin: auto;
+      margin-top: 15px;
+      backdrop-filter: blur(8px);
+      position: relative;
+      z-index: 1;
+    }
+
+    select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+
+    select, textarea {
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+    }
+
+    button {
+      background: linear-gradient(45deg, #ff512f, #dd2476);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      border: none;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .star-rating {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .star {
+      font-size: 28px;
+      cursor: pointer;
+      color: #ccc;
+      transition: 0.2s;
+    }
+    .star:hover, .star.selected {
+      color: gold;
+      transform: scale(1.2);
+    }
+
+    .reviews {
+      margin-top: 30px;
+      max-width: 700px;
+      width: 90%;
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+      z-index: 1;
+    }
+    .reviews h3 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #ffcc00;
+    }
+    .review-card {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      color: #fff;
+    }
+    .review-card h3 {
+      margin: 0;
+      color: #ffeb3b;
+    }
+    .review-card .stars {
+      color: gold;
+      margin: 5px 0;
+    }
+    .review-card p {
+      color: #f1f1f1;
+    }
+  </style>
+</head>
+<body>
+  <h2>🎬 Movie Review & Rating Platform</h2>
+
+  <div class="review-form">
+    <select id="categorySelect" onchange="updateMovies()" required>
+      <option value="">Select Category</option>
+      <option value="Action">Action</option>
+      <option value="Drama">Drama</option>
+      <option value="Sci-Fi">Sci-Fi</option>
+      <option value="Thriller">Thriller</option>
+      <option value="Romance">Romance</option>
+      <option value="Fantasy">Fantasy</option>
+    </select>
+
+    <select id="movieSelect" required>
+      <option value="">Select a Movie</option>
+    </select>
+
+    <textarea id="reviewText" rows="4" placeholder="Write your review..." required></textarea>
+
+    <div class="star-rating" id="starRating">
+      <span class="star" data-value="1">★</span>
+      <span class="star" data-value="2">★</span>
+      <span class="star" data-value="3">★</span>
+      <span class="star" data-value="4">★</span>
+      <span class="star" data-value="5">★</span>
+    </div>
+
+    <button onclick="submitReview()">Submit Review</button>
+  </div>
+
+  <div class="reviews" id="reviewsList">
+    <h3>All Reviews</h3>
+  </div>
+
+  <script>
+    // Background images array
+    const backgrounds = [
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3UGMSZw_Dy369sIc1PqCogZqscqcea0wRlA&s",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXgrQo91mEKRGgQcw9QFaCGtzpY3xH5GyT0g&s",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU7mbSr-awjza2tZ2UkW-BcMiv_YPDPN0p8w&s",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQr40K_9r8kCsAWAgHSKtDTos_ZP3lK-SZwg&s"
+    ];
+
+    let bgIndex = 0;
+    function changeBackground() {
+      document.body.style.backgroundImage = `url('${backgrounds[bgIndex]}')`;
+      bgIndex = (bgIndex + 1) % backgrounds.length;
+    }
+
+    // Change background every 1 minute (60000ms)
+    changeBackground(); // initial
+    setInterval(changeBackground, 60000);
+
+    // Star rating
+    let selectedRating = 0;
+    const stars = document.querySelectorAll('.star');
+    stars.forEach(star => {
+      star.addEventListener('click', () => {
+        selectedRating = star.getAttribute('data-value');
+        stars.forEach(s => s.classList.remove('selected'));
+        for (let i = 0; i < selectedRating; i++) {
+          stars[i].classList.add('selected');
+        }
+      });
+    });
+
+    // Movies by category
+    const moviesByCategory = {
+      "Action": ["The Dark Knight", "Vikram", "Pathaan", "Jawaan", "Jailer"],
+      "Drama": ["The Shawshank Redemption", "Titanic", "RRR", "Oppenheimer", "Joker"],
+      "Sci-Fi": ["Inception", "Interstellar", "Avatar: The Way of Water", "Spider-Man: No Way Home"],
+      "Thriller": ["Pushpa: The Rise", "Leo", "KGF Chapter 2"],
+      "Romance": ["Titanic", "Avatar: The Way of Water"],
+      "Fantasy": ["Baahubali: The Beginning", "Baahubali: The Conclusion", "Avatar: The Way of Water"]
+    };
+
+    function updateMovies() {
+      const category = document.getElementById('categorySelect').value;
+      const movieSelect = document.getElementById('movieSelect');
+      movieSelect.innerHTML = '<option value="">Select a Movie</option>';
+      if (category && moviesByCategory[category]) {
+        moviesByCategory[category].forEach(movie => {
+          const option = document.createElement('option');
+          option.value = movie;
+          option.textContent = movie;
+          movieSelect.appendChild(option);
+        });
+      }
+    }
+
+    function submitReview() {
+      const movieSelect = document.getElementById('movieSelect');
+      const movieName = movieSelect.value;
+      const reviewText = document.getElementById('reviewText').value.trim();
+      if (!movieName || !reviewText || selectedRating == 0) {
+        alert("Please select a category, movie, write a review, and choose a rating!");
+        return;
+      }
+
+      const reviewsList = document.getElementById('reviewsList');
+      const reviewCard = document.createElement('div');
+      reviewCard.classList.add('review-card');
+      reviewCard.innerHTML = `
+        <h3>${movieName}</h3>
+        <div class="stars">${'★'.repeat(selectedRating)}${'☆'.repeat(5 - selectedRating)}</div>
+        <p>${reviewText}</p>
+      `;
+      reviewsList.appendChild(reviewCard);
+
+      document.getElementById('categorySelect').value = "";
+      movieSelect.innerHTML = '<option value="">Select a Movie</option>';
+      document.getElementById('reviewText').value = "";
+      stars.forEach(s => s.classList.remove('selected'));
+      selectedRating = 0;
+    }
+  </script>
+</body>
+</html>
